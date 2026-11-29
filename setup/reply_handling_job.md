@@ -1,5 +1,5 @@
 # Svar-vagt: automatisk håndtering af modtageres svar (Michael 29/11-2026, outreach_rules.md §76)
-STATUS: første kørsel udført manuelt 29/11 (Klaus Wind, Asger Jacobsen, Morten Reipuert Christiansen). Job IKKE oprettet; tidsplan foreslået, venter på Michaels OK (ingen eksisterende routine-tid ændres). Eksisterende "LinkedIn DM check" (trig_01T2ZXZ1FpnL372WUhU7tnqV, 08:05/11:05/14:05/17:05/20:05 DK) er ejer af DM-svar; dette udvider den, opretter ikke en dublet (§51b).
+Status 29/11-2026 13:10Z: OPRETTET efter Michaels Ja. DM-tjek trig_01PfumN19QuzYCioet5X8Mgy (08:05, 11:05, 14:05, 17:05, 20:05 DK, Ja/Nej/Ret-knapper) og svar-vagt trig_01QRNeo8K4CSwTAYEUQ8FN1J (hver time :35, 07:35-21:35 DK). Begge læser setup/dm_check_v3_prompt.md. Gammelt DM-tjek trig_01T2ZXZ1FpnL372WUhU7tnqV slettet.
 
 ## Fund 29/11
 1. DM-checkets 3-timers hul: Klaus' svar kl. 11:37 DK blev ikke set før næste kørsel 14:05.
