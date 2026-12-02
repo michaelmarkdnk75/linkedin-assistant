@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C-LEVEL FORM (Michael 02/12 23:39Z, supersedes the 23:36Z reconnect form and the Q welcome for 1st-degree PK messages): items with kind "clevel" (default when connected_year <= 2025) must be peer-direct: "Vi har været forbundet siden <år>" + observation + "Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør." + exactly ONE verbatim line from plans/evidence_bank.md + the concrete ask "Kender du en virksomhed eller en person, der kunne have brug for en IT-chef, må du gerne svare med et navn." No small talk, no questions, no welcome wording. Recent inviters (kind "welcome") still use welcome_guard.
+"""C-LEVEL FORM (Michael 02/12 23:39Z, supersedes the 23:36Z reconnect form and the Q welcome for 1st-degree PK messages): items with kind "clevel" (default when connected_year <= 2025) must be peer-direct: "Vi har været forbundet siden <år>" + observation + "Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør." + exactly ONE verbatim line from plans/evidence_bank.md + the concrete ask "Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?" No small talk, no welcome wording; the evidence line must be a RESULT (c/e/f); exactly one question, the closing ask. Recent inviters (kind "welcome") still use welcome_guard.
 Template RB guard (message_templates.md section RB, outreach_rules.md section 80, Michael 02/12-2026, R48).
 RB = messages to 1st-degree contacts (C-level, IT leaders, headhunters, HR, PK rows) without a dated company signal.
 Michael 02/12 13:51Z: EVERYONE gets the soft section Q text (thanks + one concrete detail + "Hvad fik dig til at connecte?" + "min næste rolle som IT-chef");
@@ -39,16 +39,17 @@ CLEVEL = [
     (r"^hej \S", "must start with 'Hej <fornavn>'"),
     (r"forbundet siden (19|20)\d\d", "must say 'Vi har været forbundet siden <år>'"),
     (r"jeg leder efter en ny rolle som it-chef, head of it eller it-direktør\.", "must say plainly: 'Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør.'"),
-    (r"kender du en virksomhed eller en person, der kunne have brug for en it-chef, må du gerne svare med et navn\.", "must end with the concrete easy ask 'Kender du en virksomhed eller en person, der kunne have brug for en IT-chef, må du gerne svare med et navn.'"),
+    (r"kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer\?", "must end with the concrete easy ask 'Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?'"),
     (r"mange hilsner\s*\n\s*michael\s*$", "must end 'Mange hilsner / Michael'"),
 ]
 
-def evidence_lines():
+RESULT_ONLY = "cef"   # Michael 02/12 23:46Z: the one line about him must be a RESULT (c, e; f = genuine NIS2 signal), not a scope line
+def evidence_lines(allowed="acdef"):
     out = []
     try:
         for l in open(os.path.join(ROOT, "plans", "evidence_bank.md"), encoding="utf-8"):
             parts = [x.strip() for x in l.split("|")]
-            if len(parts) >= 4 and re.fullmatch(r"[a-z]", parts[0]) and parts[0] in "acdef": out.append(parts[2])
+            if len(parts) >= 4 and re.fullmatch(r"[a-z]", parts[0]) and parts[0] in allowed: out.append(parts[2])
     except Exception: pass
     return out
 
@@ -67,8 +68,8 @@ def check_reconnect(text, concrete="", unverified=False):
     for p, m in CLEVEL:
         if not re.search(p, t, re.M): err.append(m)
     if re.search(r"hvordan går det|hvordan har du det|hvordan er det", t): err.append("no small talk ('Hvordan går det ...'): a COO will not answer it (Michael 02/12 23:39Z)")
-    if "?" in t: err.append("no questions: end with the concrete ask instead")
-    ev = [e for e in evidence_lines() if e.lower() in t]
+    if t.count("?") != 1: err.append("exactly one question allowed: the closing ask")
+    ev = [e for e in evidence_lines(RESULT_ONLY) if e.lower() in t]
     if len(ev) != 1: err.append("exactly ONE line from plans/evidence_bank.md (a, c, d, e, f) must be in the text, verbatim (found %d)" % len(ev))
     if len(text) > 600: err.append(f"{len(text)} chars > 600")
     return err
