@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Template RB guard (message_templates.md section RB, outreach_rules.md section 80, Michael 02/12-2026, R48).
+"""Template RB guard (UPDATED 02/12 23:36Z: items connected a year or more, field connected_year <= 2025 or kind "reconnect", use the RECONNECT form: 'Vi har været forbundet i mange år, siden <år>' + concrete detail + one soft question + 'Jeg er selv i gang med at finde min næste rolle som IT-chef ...'; welcome wording (Tak for invitationen, godt at være forbundet, Hvad fik dig til at connecte) is rejected for them. Recent inviters still use welcome_guard.)
+Template RB guard (message_templates.md section RB, outreach_rules.md section 80, Michael 02/12-2026, R48).
 RB = messages to 1st-degree contacts (C-level, IT leaders, headhunters, HR, PK rows) without a dated company signal.
 Michael 02/12 13:51Z: EVERYONE gets the soft section Q text (thanks + one concrete detail + "Hvad fik dig til at connecte?" + "min næste rolle som IT-chef");
 the head-of text is retired. An RB text must therefore pass tools/welcome_guard.py check_text (group "standard") AND must not contain the retired closing
@@ -33,20 +34,48 @@ def _wg():
     sp = importlib.util.spec_from_file_location("welcome_guard", os.path.join(HERE, "welcome_guard.py"))
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 
-def check_text(text, concrete="", unverified=False):
+WELCOME = [r"tak for invitationen", r"godt at være forbundet", r"hvad fik dig til at connecte", r"tak for forbindelsen", r"velkommen"]
+RECON = [
+    (r"^hej \S", "must start with 'Hej <fornavn>'"),
+    (r"forbundet i mange år, siden (19|20)\d\d", "must acknowledge the years: 'Vi har været forbundet i mange år, siden <år>'"),
+    (r"jeg kan se, ", "needs one concrete live-checked detail ('Jeg kan se, ...')"),
+    (r"jeg er selv i gang med at finde min næste rolle som it-chef, så hvis du støder på noget relevant, hører jeg gerne fra dig\.", "must be open about the job search: 'Jeg er selv i gang med at finde min næste rolle som IT-chef, så hvis du støder på noget relevant, hører jeg gerne fra dig.'"),
+    (r"mange hilsner\s*\n\s*michael\s*$", "must end 'Mange hilsner / Michael'"),
+]
+
+def is_reconnect(it):
+    if it.get("kind") == "reconnect": return True
+    if it.get("kind") == "welcome": return False
+    try: return int(it.get("connected_year", 9999)) <= 2025   # connected a year or more: never welcome wording
+    except Exception: return False
+
+def check_reconnect(text, concrete="", unverified=False):
     err = []; t = norm(text)
-    try: err += _wg().check_text("da", "standard", text, concrete, unverified)
-    except Exception as e: err.append(f"welcome_guard.py unavailable ({e}): DO NOT SEND")
+    for p in WELCOME:
+        if re.search(p, t): err.append(f"WELCOME wording /{p}/ is wrong for a years-old connection (Michael 02/12 23:36Z): acknowledge the years instead")
+    for p, m in RECON:
+        if not re.search(p, t, re.M): err.append(m)
+    if not (concrete or "").strip():
+        if not unverified: err.append("concrete detail missing and concrete_unverified not set")
+    elif concrete.strip().lower() not in t: err.append("concrete detail is not in the text")
+    return err
+
+def check_text(text, concrete="", unverified=False, reconnect=False):
+    err = []; t = norm(text)
+    if reconnect: err += check_reconnect(text, concrete, unverified)
+    else:
+        try: err += _wg().check_text("da", "standard", text, concrete, unverified)
+        except Exception as e: err.append(f"welcome_guard.py unavailable ({e}): DO NOT SEND")
     for p in OLD:
         if re.search(p, t): err.append(f"RETIRED wording /{p}/ (section 80, Michael 02/12 13:51Z): use the soft section Q text")
-    if "?" in t and t.count("?") != 1: err.append("exactly one question allowed: 'Hvad fik dig til at connecte?'")
+    if "?" in t and t.count("?") != 1: err.append("exactly one soft question allowed")
     for p, m in BAN:
         if re.search(p, t): err.append(m)
     return err
 
 def check_item(it):
     if it.get("source") == "ret": return []
-    return check_text(it.get("text", ""), it.get("concrete", ""), bool(it.get("concrete_unverified")))
+    return check_text(it.get("text", ""), it.get("concrete", ""), bool(it.get("concrete_unverified")), is_reconnect(it))
 
 def items(path): return json.load(open(path, encoding="utf-8")).get("items", [])
 
