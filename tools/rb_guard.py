@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Template RB guard (UPDATED 02/12 23:36Z: items connected a year or more, field connected_year <= 2025 or kind "reconnect", use the RECONNECT form: 'Vi har været forbundet i mange år, siden <år>' + concrete detail + one soft question + 'Jeg er selv i gang med at finde min næste rolle som IT-chef ...'; welcome wording (Tak for invitationen, godt at være forbundet, Hvad fik dig til at connecte) is rejected for them. Recent inviters still use welcome_guard.)
+"""C-LEVEL FORM (Michael 02/12 23:39Z, supersedes the 23:36Z reconnect form and the Q welcome for 1st-degree PK messages): items with kind "clevel" (default when connected_year <= 2025) must be peer-direct: "Vi har været forbundet siden <år>" + observation + "Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør." + exactly ONE verbatim line from plans/evidence_bank.md + the concrete ask "Kender du en virksomhed eller en person, der kunne have brug for en IT-chef, må du gerne svare med et navn." No small talk, no questions, no welcome wording. Recent inviters (kind "welcome") still use welcome_guard.
 Template RB guard (message_templates.md section RB, outreach_rules.md section 80, Michael 02/12-2026, R48).
 RB = messages to 1st-degree contacts (C-level, IT leaders, headhunters, HR, PK rows) without a dated company signal.
 Michael 02/12 13:51Z: EVERYONE gets the soft section Q text (thanks + one concrete detail + "Hvad fik dig til at connecte?" + "min næste rolle som IT-chef");
@@ -24,7 +24,7 @@ OLD = [
 BAN = [
     (r"fritstillet", "never mention 'fritstillet'"),
     (r"\bcv\b", "no CV request or attachment"),
-    (r"møde|kaffe|sparring|kalender|\bopkald\b|\bkl\.\s*\d|\d{1,2}[:.]\d{2}", "no fixed meeting or time"),
+    (r"møde|kaffe|sparring|kalender|\bopkald\b|\bkl\.\s*\d|\b\d{1,2}[:.]\d{2}\b", "no fixed meeting or time"),
     (r"kære", "not 'Kære'"), (r"med venlig hilsen", "not 'Med venlig hilsen'"),
 ]
 
@@ -35,29 +35,42 @@ def _wg():
     m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
 
 WELCOME = [r"tak for invitationen", r"godt at være forbundet", r"hvad fik dig til at connecte", r"tak for forbindelsen", r"velkommen"]
-RECON = [
+CLEVEL = [
     (r"^hej \S", "must start with 'Hej <fornavn>'"),
-    (r"forbundet i mange år, siden (19|20)\d\d", "must acknowledge the years: 'Vi har været forbundet i mange år, siden <år>'"),
-    (r"jeg kan se, ", "needs one concrete live-checked detail ('Jeg kan se, ...')"),
-    (r"jeg er selv i gang med at finde min næste rolle som it-chef, så hvis du støder på noget relevant, hører jeg gerne fra dig\.", "must be open about the job search: 'Jeg er selv i gang med at finde min næste rolle som IT-chef, så hvis du støder på noget relevant, hører jeg gerne fra dig.'"),
+    (r"forbundet siden (19|20)\d\d", "must say 'Vi har været forbundet siden <år>'"),
+    (r"jeg leder efter en ny rolle som it-chef, head of it eller it-direktør\.", "must say plainly: 'Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør.'"),
+    (r"kender du en virksomhed eller en person, der kunne have brug for en it-chef, må du gerne svare med et navn\.", "must end with the concrete easy ask 'Kender du en virksomhed eller en person, der kunne have brug for en IT-chef, må du gerne svare med et navn.'"),
     (r"mange hilsner\s*\n\s*michael\s*$", "must end 'Mange hilsner / Michael'"),
 ]
 
+def evidence_lines():
+    out = []
+    try:
+        for l in open(os.path.join(ROOT, "plans", "evidence_bank.md"), encoding="utf-8"):
+            parts = [x.strip() for x in l.split("|")]
+            if len(parts) >= 4 and re.fullmatch(r"[a-z]", parts[0]) and parts[0] in "acdef": out.append(parts[2])
+    except Exception: pass
+    return out
+
 def is_reconnect(it):
-    if it.get("kind") == "reconnect": return True
-    if it.get("kind") == "welcome": return False
+    k = it.get("kind")
+    if k == "welcome": return False
+    if k in ("clevel", "reconnect"): return True
     try: return int(it.get("connected_year", 9999)) <= 2025   # connected a year or more: never welcome wording
     except Exception: return False
 
 def check_reconnect(text, concrete="", unverified=False):
+    """C-level form (Michael 02/12 23:39Z): peer tone, plain about the job search and target roles, exactly ONE evidence-bank line, a concrete easy ask. No small talk."""
     err = []; t = norm(text)
     for p in WELCOME:
-        if re.search(p, t): err.append(f"WELCOME wording /{p}/ is wrong for a years-old connection (Michael 02/12 23:36Z): acknowledge the years instead")
-    for p, m in RECON:
+        if re.search(p, t): err.append(f"WELCOME wording /{p}/ is wrong for a years-old connection (Michael 02/12 23:36Z)")
+    for p, m in CLEVEL:
         if not re.search(p, t, re.M): err.append(m)
-    if not (concrete or "").strip():
-        if not unverified: err.append("concrete detail missing and concrete_unverified not set")
-    elif concrete.strip().lower() not in t: err.append("concrete detail is not in the text")
+    if re.search(r"hvordan går det|hvordan har du det|hvordan er det", t): err.append("no small talk ('Hvordan går det ...'): a COO will not answer it (Michael 02/12 23:39Z)")
+    if "?" in t: err.append("no questions: end with the concrete ask instead")
+    ev = [e for e in evidence_lines() if e.lower() in t]
+    if len(ev) != 1: err.append("exactly ONE line from plans/evidence_bank.md (a, c, d, e, f) must be in the text, verbatim (found %d)" % len(ev))
+    if len(text) > 600: err.append(f"{len(text)} chars > 600")
     return err
 
 def check_text(text, concrete="", unverified=False, reconnect=False):
@@ -68,7 +81,7 @@ def check_text(text, concrete="", unverified=False, reconnect=False):
         except Exception as e: err.append(f"welcome_guard.py unavailable ({e}): DO NOT SEND")
     for p in OLD:
         if re.search(p, t): err.append(f"RETIRED wording /{p}/ (section 80, Michael 02/12 13:51Z): use the soft section Q text")
-    if "?" in t and t.count("?") != 1: err.append("exactly one soft question allowed")
+    if "?" in t and not reconnect and t.count("?") != 1: err.append("exactly one soft question allowed")
     for p, m in BAN:
         if re.search(p, t): err.append(m)
     return err
