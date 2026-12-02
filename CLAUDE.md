@@ -10,7 +10,6 @@ Use the `vagthund` subagent (.claude/agents/vagthund.md) at the start and end of
 - Only exception: Beata Kaminski may be answered directly, short and friendly, never a meeting or time.
 - Guard: `python3 -I tools/reply_guard.py scan <threads.json>` must exit 0 before a run ends (gap = draft and mail now); `reply_guard.py send-check <id>` before every send. Spec and proposed schedule: setup/reply_handling_job.md. Routine schedules change only with Michael's OK.
 
-## Messages to 1st-degree C-level/IT contacts: template RB (locked 02/12-2026, outreach_rules.md §80, R48)
-- Open about the job search: "Vi har været forbundet siden <år>" + one live-checked fact + "Jeg leder lige nu efter en ny rolle som head of eller direktør i IT ..." (setup/rb_template.md). Michael's "skabelon R" = RB; section R in message_templates.md stays the invitation note.
-- Retired: "Jeg arbejder selv med IT-drift og -ledelse og vil gerne holde kontakten", loose topic questions (NIS2, trusselsbillede), question marks. Guard `python3 -I tools/rb_guard.py check|send-check|mail` (run_checked_send.sh exit 8) must pass before mail and before every send.
-
+## Messages to 1st-degree contacts: template RB = soft section Q text (locked 02/12-2026, outreach_rules.md §80, R48)
+- Everyone (also headhunters, HR, C-level, IT leaders) gets the soft section Q text: thanks + one concrete verified detail + "Hvad fik dig til at connecte?" + open about finding his next role as IT-chef (setup/rb_template.md). The head-of text is retired in messages. Michael's "skabelon R" = RB; section R stays the invitation note.
+- Retired: "Jeg arbejder selv med IT-drift og -ledelse og vil gerne holde kontakten", loose topic questions (NIS2, trusselsbillede). Guard `python3 -I tools/rb_guard.py check|send-check|mail` (run_checked_send.sh exit 8) must pass before mail and before every send.
