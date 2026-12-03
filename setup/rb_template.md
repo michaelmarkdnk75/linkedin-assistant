@@ -34,7 +34,7 @@ Forbudt (guard tools/rb_guard.py): "Tak for invitationen", "godt at være forbun
 
 ## RB-C. C-LEVEL-FORM TIL 1. GRADS KONTAKTER (PK-rækker) - Michael 02/12-2026 23:39Z (§80i). ERSTATTER RB-G. Velkomst (sektion Q) kun til nye inviterede.
 Hej {fornavn}
-Vi har været forbundet siden {år}[, uden at jeg har skrevet før]. {Én faktuel, live-tjekket observation om rolle/virksomhed.} Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør. {ÉN linje fra plans/evidence_bank.md, ordret.} Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?
+Vi har været forbundet siden {år}[, uden at jeg har skrevet før]. {Én faktuel, live-tjekket observation om rolle/virksomhed.} Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør. Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?
 Mange hilsner
 Michael
 Valg af evidenslinje efter rolle: COO/drift = c (Dagrofa), international/cyber/CTO = d (Cubisol) eller e (WAN), nyt marked/ny enhed = a. Aldrig linje b, aldrig tal uden for evidensbanken. Forbudt: smalltalk, spørgsmålstegn, velkomstordlyd, "holde kontakten", head-of/75+, CV, mødetid. Eksempler: PK29-9t..PK29-13t i drafts/rb_2026-12-02.json.
@@ -46,3 +46,5 @@ R48 (02/12, §80): beskeder til 1. grads kontakter (PK29-6..13) skjulte jobsøgn
 R49 (02/12 23:36Z, §80h): PK29-9q..13q brugte velkomstordlyd ("Tak for invitationen", "Hvad fik dig til at connecte?") til forbindelser fra 2009-2016. Guard tools/rb_guard.py afviser velkomstordlyd for connected_year <= 2025 / kind reconnect og kræver "forbundet i mange år, siden <år>"; test RBGuard (reconnect). Nye inviterede bruger stadig sektion Q + welcome_guard.
 R50 (02/12 23:39Z, §80i): PK29-9s..13s ("Hvordan går det hos jer?") var smalltalk, som en COO ikke svarer på, og skjulte stadig jobsøgningen. Guard tools/rb_guard.py kræver C-level-formen (ligefrem om jobsøgningen og målrollerne, én ordret evidenslinje, konkret nem anmodning, ingen spørgsmål) for connected_year <= 2025; test RBGuard.
 
+
+- 80j 03/12 00:45Z: no result/evidence line in the C-level form (Michael: "resultatet er malplaceret"); guard rejects any evidence_bank line. Ids PK29-9v..13v.

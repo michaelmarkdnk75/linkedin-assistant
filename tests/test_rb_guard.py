@@ -7,7 +7,7 @@ def tmp(n, c):
     p = os.path.join(TD, n); open(p, "w", encoding="utf-8").write(c if isinstance(c, str) else json.dumps(c)); return p
 WELCOME = "Hej Sarah\nTak for invitationen, godt at være forbundet 🙂 Jeg kan se, du er COO hos Conscia Danmark, spændende område. Hvad fik dig til at connecte? Jeg er selv i gang med at finde min næste rolle som IT-chef, så hvis du støder på noget relevant, hører jeg gerne fra dig.\nMange hilsner\nMichael"
 EV = "Hos Dagrofa gik vi fra 600+ åbne sager til ca. 40, servicemål nået 12 mdr. af 12."
-NEW = "Hej Sarah\nVi har været forbundet siden 2015, og som COO hos Conscia Danmark sidder du tæt på både drift og leverancer. Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør. " + EV + " Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?\nMange hilsner\nMichael"
+NEW = "Hej Sarah\nVi har været forbundet siden 2015, og som COO hos Conscia Danmark sidder du tæt på både drift og leverancer. Jeg leder efter en ny rolle som IT-chef, Head of IT eller IT-direktør. Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?\nMange hilsner\nMichael"
 SMALLTALK = NEW.replace("Kender du en i dit netværk som jeg måske bør tale med, eller ser du måske en mulighed hos jer?", "Hvordan går det hos jer?")
 WELCOME = "Hej Sarah\nTak for invitationen, godt at være forbundet 🙂 Jeg kan se, du er COO hos Conscia Danmark, spændende område. Hvad fik dig til at connecte? Jeg er selv i gang med at finde min næste rolle som IT-chef, så hvis du støder på noget relevant, hører jeg gerne fra dig.\nMange hilsner\nMichael"
 HEADOF = "Hej Sarah\nVi har været forbundet siden 2015. Jeg leder lige nu efter en ny rolle som head of eller direktør i IT, hvor IT er til for forretningen, med erfaring fra 75+ medarbejdere globalt.\nMange hilsner\nMichael"
@@ -18,7 +18,7 @@ class RBGuard(unittest.TestCase):
     def test_clevel_passes(self): self.assertEqual(run("check", j(NEW)).returncode, 0)
     def test_bad_forms_rejected(self):
         for bad in (SMALLTALK, WELCOME, HEADOF, OLD): self.assertEqual(run("send-check", j(bad), "X1").returncode, 1, bad[:50])
-    def test_invented_evidence_rejected(self): self.assertEqual(run("check", j(NEW.replace(EV, "Jeg har sparet 5 mio. kr."))).returncode, 1)
+    def test_result_line_rejected(self): self.assertEqual(run("check", j(NEW.replace("IT-direktør. Kender", "IT-direktør. " + EV + " Kender"))).returncode, 1)
     def test_ret_exempt(self): self.assertEqual(run("check", j("Hej X, egen tekst", source="ret")).returncode, 0)
     def test_mail_box_retired_closing(self):
         bad = tmp("a.html", '<p style="border-left:3px solid #999">Hej X<br>Jeg arbejder selv med IT-drift og -ledelse og vil gerne holde kontakten.</p>')
